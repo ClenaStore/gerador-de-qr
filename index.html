@@ -12,7 +12,6 @@
 <style>
 :root{
   --bg:#0b1220;
-  --surface:#0f172a;
   --card:#111827;
   --border:#1f2937;
   --accent:#06b6d4;
@@ -21,40 +20,25 @@
   --muted:#9ca3af;
 }
 
-*{
-  box-sizing:border-box;
-  font-family:Inter,system-ui,-apple-system;
-}
+/* RESET */
+*{box-sizing:border-box;font-family:Inter,system-ui}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);padding:16px}
 
-html,body{
-  height:100%;
-  margin:0;
-}
-
-body{
-  background:var(--bg);
-  color:var(--text);
-  padding:16px;
-}
-
-/* ===== LAYOUT ===== */
+/* LAYOUT */
 .app{
   max-width:1200px;
-  margin:0 auto;
+  margin:auto;
   display:grid;
   grid-template-columns:360px 1fr;
   gap:16px;
   height:calc(100vh - 32px);
 }
-
 @media(max-width:900px){
-  .app{
-    grid-template-columns:1fr;
-    height:auto;
-  }
+  .app{grid-template-columns:1fr;height:auto}
 }
 
-/* ===== CARDS ===== */
+/* CARD */
 .card{
   background:var(--card);
   border:1px solid var(--border);
@@ -62,48 +46,35 @@ body{
   padding:18px;
   display:flex;
   flex-direction:column;
+  position:relative;
 }
 
-/* ===== HEADER ===== */
-.header{
-  margin-bottom:8px;
-}
-.header h1{
-  font-size:20px;
-  color:var(--accent);
-  margin:0;
-}
-.header p{
-  font-size:13px;
-  color:var(--muted);
-  margin:4px 0 0;
-}
+/* HEADER */
+.header h1{margin:0;color:var(--accent);font-size:20px}
+.header p{margin:4px 0 0;color:var(--muted);font-size:13px}
 
-/* ===== FORM ===== */
+/* FORM */
 input{
-  width:100%;
-  padding:12px 14px;
+  margin-top:12px;
+  padding:12px;
   border-radius:10px;
   border:1px solid var(--border);
   background:#020617;
   color:var(--text);
-  outline:none;
 }
-
 button{
   margin-top:10px;
   padding:12px;
-  border:none;
   border-radius:10px;
+  border:none;
   background:var(--accent);
   color:#001018;
   font-weight:600;
   cursor:pointer;
 }
+button:disabled{opacity:.6;cursor:not-allowed}
 
-button:hover{opacity:.9}
-
-/* ===== QR ===== */
+/* QR */
 #qrcode{
   margin:16px auto 0;
   background:#fff;
@@ -111,63 +82,58 @@ button:hover{opacity:.9}
   border-radius:12px;
   width:max-content;
 }
+.info{text-align:center;font-size:12px;color:var(--muted);margin-top:10px}
 
-.info{
-  margin-top:12px;
-  font-size:12px;
-  color:var(--muted);
-  word-break:break-all;
-  text-align:center;
-}
+/* TABLE */
+.table-wrap{flex:1;overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px;border-bottom:1px solid var(--border)}
+th{color:var(--muted);position:sticky;top:0;background:var(--card)}
+.badge{background:#022c22;color:#22c55e;padding:4px 8px;border-radius:999px}
+.actions button{background:none;border:none;color:var(--danger);cursor:pointer}
 
-/* ===== TABLE ===== */
-.table-wrap{
-  flex:1;
-  overflow:auto;
-  margin-top:12px;
-}
-
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:13px;
-}
-
-th,td{
-  padding:10px;
-  border-bottom:1px solid var(--border);
-  text-align:left;
-}
-
-th{
-  position:sticky;
-  top:0;
-  background:var(--card);
-  color:var(--muted);
-}
-
-.badge{
-  background:#022c22;
-  color:#22c55e;
-  padding:4px 8px;
-  border-radius:999px;
-  font-size:12px;
-}
-
-.actions button{
-  background:none;
-  border:none;
-  color:var(--danger);
-  cursor:pointer;
-  font-size:12px;
-}
-
-/* ===== MOBILE ===== */
+/* MOBILE */
 @media(max-width:600px){
-  th:nth-child(2),
-  td:nth-child(2){
-    display:none;
-  }
+  th:nth-child(2),td:nth-child(2){display:none}
+}
+
+/* OVERLAY */
+.overlay{
+  position:absolute;
+  inset:0;
+  background:rgba(2,6,23,.75);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  border-radius:16px;
+  z-index:10;
+}
+.loader{
+  width:42px;height:42px;
+  border:4px solid #1f2937;
+  border-top-color:var(--accent);
+  border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MESSAGES */
+.message{
+  margin-top:10px;
+  padding:10px;
+  border-radius:10px;
+  font-size:13px;
+  display:none;
+}
+.message.error{
+  background:#3f1d1d;
+  color:#fecaca;
+  border:1px solid #7f1d1d;
+}
+.message.success{
+  background:#022c22;
+  color:#bbf7d0;
+  border:1px solid #14532d;
 }
 </style>
 </head>
@@ -176,74 +142,98 @@ th{
 
 <div class="app">
 
-  <!-- GERADOR -->
-  <div class="card">
-    <div class="header">
-      <h1>Gerar QR Code</h1>
-      <p>Criação e rastreamento em tempo real</p>
-    </div>
+<!-- GERADOR -->
+<div class="card">
 
-    <input id="urlInput" placeholder="Cole a URL aqui">
-    <button onclick="gerarQRCode()">Gerar QR Code</button>
-
-    <div id="qrcode"></div>
-    <div class="info" id="info"></div>
+  <div class="overlay" id="overlay">
+    <div class="loader"></div>
   </div>
 
-  <!-- DASHBOARD -->
-  <div class="card">
-    <div class="header">
-      <h1>QR Codes Gerados</h1>
-      <p>Controle total e acessos ao vivo</p>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>URL</th>
-            <th>Acessos</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody id="lista"></tbody>
-      </table>
-    </div>
+  <div class="header">
+    <h1>Gerar QR Code</h1>
+    <p>Criação e rastreamento em tempo real</p>
   </div>
+
+  <input id="urlInput" placeholder="Cole a URL aqui">
+  <button id="btnGerar" onclick="gerarQRCode()">Registrar QR Code</button>
+
+  <div id="qrcode"></div>
+  <div class="info" id="info"></div>
+
+  <div class="message error" id="msgErro"></div>
+  <div class="message success" id="msgSucesso"></div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="card">
+  <div class="header">
+    <h1>QR Codes Gerados</h1>
+    <p>Controle total e acessos ao vivo</p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>URL</th>
+          <th>Acessos</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody id="lista"></tbody>
+    </table>
+  </div>
+</div>
 
 </div>
 
 <script>
-// 🔑 CONFIG
+// CONFIG
 const SUPABASE_URL = "https://dxkszikemntfusfyrzos.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NNFvdfSXgOdGGVcSbphbjQ_brC3_9ed";
-
 const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// GERAR
+// GERAR QR
 async function gerarQRCode(){
   const url = urlInput.value.trim();
-  if(!url) return alert("Informe uma URL");
+  msgErro.style.display = msgSucesso.style.display = "none";
 
-  const code = crypto.randomUUID().slice(0,8);
+  if(!url){
+    msgErro.innerText = "Informe uma URL válida.";
+    msgErro.style.display = "block";
+    return;
+  }
 
-  await supabase.from("qr_codes").insert({
-    code,
-    original_url:url
-  });
+  btnGerar.disabled = true;
+  overlay.style.display = "flex";
 
-  qrcode.innerHTML="";
-  const link = `${location.origin}/q/${code}`;
+  try{
+    const code = crypto.randomUUID().slice(0,8);
 
-  new QRCode(qrcode,{
-    text:link,
-    width:200,
-    height:200
-  });
+    const { error } = await supabase
+      .from("qr_codes")
+      .insert({ code, original_url:url });
 
-  info.innerHTML = link;
-  urlInput.value="";
+    if(error) throw error;
+
+    qrcode.innerHTML="";
+    const link = `${location.origin}/q/${code}`;
+
+    new QRCode(qrcode,{ text:link, width:200, height:200 });
+    info.innerText = link;
+
+    msgSucesso.innerText = "QR Code registrado com sucesso.";
+    msgSucesso.style.display = "block";
+    urlInput.value="";
+
+  }catch(err){
+    msgErro.innerText = err.message || "Erro ao registrar QR Code.";
+    msgErro.style.display = "block";
+  }finally{
+    btnGerar.disabled = false;
+    overlay.style.display = "none";
+  }
 }
 
 // LISTAR
@@ -255,12 +245,10 @@ async function carregar(){
 
   lista.innerHTML="";
   data.forEach(qr=>{
-    lista.innerHTML += `
+    lista.innerHTML+=`
       <tr>
         <td>${qr.code}</td>
-        <td title="${qr.original_url}">
-          ${qr.original_url.slice(0,40)}…
-        </td>
+        <td title="${qr.original_url}">${qr.original_url.slice(0,40)}…</td>
         <td><span class="badge">${qr.access_count}</span></td>
         <td class="actions">
           <button onclick="excluir('${qr.id}')">Excluir</button>
@@ -279,8 +267,7 @@ async function excluir(id){
 // REALTIME
 supabase
   .channel("qr-realtime")
-  .on(
-    "postgres_changes",
+  .on("postgres_changes",
     { event:"*", schema:"public", table:"qr_codes" },
     carregar
   )
