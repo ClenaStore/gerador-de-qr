@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Redirecionando...</title>
 
-<!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -27,15 +26,8 @@ body{
   box-shadow:0 15px 40px rgba(0,0,0,.45);
   max-width:320px;
 }
-h1{
-  font-size:18px;
-  margin-bottom:10px;
-  color:#06b6d4;
-}
-p{
-  font-size:14px;
-  opacity:.8;
-}
+h1{font-size:18px;color:#06b6d4}
+p{font-size:14px;opacity:.8}
 .loader{
   margin:20px auto 0;
   width:36px;
@@ -45,9 +37,7 @@ p{
   border-radius:50%;
   animation:spin 1s linear infinite;
 }
-@keyframes spin{
-  to{transform:rotate(360deg)}
-}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 
@@ -59,26 +49,19 @@ p{
 </div>
 
 <script>
-// 🔑 CONFIGURE AQUI
 const SUPABASE_URL = "https://dxkszikemntfusfyrzos.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NNFvdfSXgOdGGVcSbphbjQ_brC3_9ed";
 
-const supabase = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 (async () => {
   try{
-    // pega o código da URL /q/ABC123
     const code = location.pathname.split("/").pop();
-
     if(!code){
-      document.body.innerHTML = "QR Code inválido";
+      document.body.innerText = "QR Code inválido";
       return;
     }
 
-    // busca o QR no banco
     const { data, error } = await supabase
       .from("qr_codes")
       .select("*")
@@ -86,26 +69,26 @@ const supabase = supabase.createClient(
       .single();
 
     if(error || !data){
-      document.body.innerHTML = "QR Code não encontrado";
+      document.body.innerText = "QR Code não encontrado";
       return;
     }
 
-    // incrementa contador
-    await supabase
+    const { error: updateError } = await supabase
       .from("qr_codes")
-      .update({
-        access_count: data.access_count + 1
-      })
+      .update({ access_count: data.access_count + 1 })
       .eq("id", data.id);
 
-    // redireciona
+    if(updateError){
+      console.error(updateError);
+    }
+
     setTimeout(()=>{
       window.location.href = data.original_url;
     }, 600);
 
   }catch(err){
     console.error(err);
-    document.body.innerHTML = "Erro ao processar QR Code";
+    document.body.innerText = "Erro ao processar QR Code";
   }
 })();
 </script>
