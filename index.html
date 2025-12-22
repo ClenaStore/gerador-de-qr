@@ -20,7 +20,6 @@
   --muted:#9ca3af;
 }
 
-/* RESET */
 *{box-sizing:border-box;font-family:Inter,system-ui}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);padding:16px}
@@ -155,7 +154,7 @@ th{color:var(--muted);position:sticky;top:0;background:var(--card)}
   </div>
 
   <input id="urlInput" placeholder="Cole a URL aqui">
-  <button id="btnGerar" onclick="gerarQRCode()">Registrar QR Code</button>
+  <button id="btnGerar">Registrar QR Code</button>
 
   <div id="qrcode"></div>
   <div class="info" id="info"></div>
@@ -189,16 +188,29 @@ th{color:var(--muted);position:sticky;top:0;background:var(--card)}
 </div>
 
 <script>
-// CONFIG
+// ================= CONFIG =================
 const SUPABASE_URL = "https://dxkszikemntfusfyrzos.supabase.co";
 const SUPABASE_KEY = "sb_publishable_NNFvdfSXgOdGGVcSbphbjQ_brC3_9ed";
 const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// GERAR QR
-async function gerarQRCode(){
-  const url = urlInput.value.trim();
-  msgErro.style.display = msgSucesso.style.display = "none";
+// ============== DOM ELEMENTS ==============
+const urlInput   = document.getElementById("urlInput");
+const btnGerar   = document.getElementById("btnGerar");
+const overlay    = document.getElementById("overlay");
+const msgErro    = document.getElementById("msgErro");
+const msgSucesso = document.getElementById("msgSucesso");
+const qrcodeDiv  = document.getElementById("qrcode");
+const info       = document.getElementById("info");
+const lista      = document.getElementById("lista");
 
+// ============== GERAR QR ==================
+btnGerar.addEventListener("click", gerarQRCode);
+
+async function gerarQRCode(){
+  msgErro.style.display = "none";
+  msgSucesso.style.display = "none";
+
+  const url = urlInput.value.trim();
   if(!url){
     msgErro.innerText = "Informe uma URL válida.";
     msgErro.style.display = "block";
@@ -213,21 +225,22 @@ async function gerarQRCode(){
 
     const { error } = await supabase
       .from("qr_codes")
-      .insert({ code, original_url:url });
+      .insert({ code, original_url: url });
 
     if(error) throw error;
 
-    qrcode.innerHTML="";
     const link = `${location.origin}/q/${code}`;
 
-    new QRCode(qrcode,{ text:link, width:200, height:200 });
-    info.innerText = link;
+    qrcodeDiv.innerHTML = "";
+    new QRCode(qrcodeDiv,{ text: link, width:200, height:200 });
 
+    info.innerText = link;
     msgSucesso.innerText = "QR Code registrado com sucesso.";
     msgSucesso.style.display = "block";
-    urlInput.value="";
+    urlInput.value = "";
 
   }catch(err){
+    console.error(err);
     msgErro.innerText = err.message || "Erro ao registrar QR Code.";
     msgErro.style.display = "block";
   }finally{
@@ -236,16 +249,21 @@ async function gerarQRCode(){
   }
 }
 
-// LISTAR
+// ============== LISTAR ====================
 async function carregar(){
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("qr_codes")
     .select("*")
-    .order("created_at",{ascending:false});
+    .order("created_at",{ ascending:false });
 
-  lista.innerHTML="";
+  if(error){
+    console.error(error);
+    return;
+  }
+
+  lista.innerHTML = "";
   data.forEach(qr=>{
-    lista.innerHTML+=`
+    lista.innerHTML += `
       <tr>
         <td>${qr.code}</td>
         <td title="${qr.original_url}">${qr.original_url.slice(0,40)}…</td>
@@ -258,13 +276,13 @@ async function carregar(){
   });
 }
 
-// EXCLUIR
+// ============== EXCLUIR ===================
 async function excluir(id){
   if(!confirm("Excluir este QR Code?")) return;
-  await supabase.from("qr_codes").delete().eq("id",id);
+  await supabase.from("qr_codes").delete().eq("id", id);
 }
 
-// REALTIME
+// ============== REALTIME ==================
 supabase
   .channel("qr-realtime")
   .on("postgres_changes",
