@@ -4,100 +4,179 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gerador de QR Code</title>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-  :root{
-    --bg:#0f172a;
-    --card:#1e293b;
-    --accent:#06b6d4;
-    --text:#e2e8f0;
-  }
-  *{box-sizing:border-box;font-family:Inter,system-ui}
-  body{
-    background:var(--bg);
-    color:var(--text);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    height:100vh;
-    margin:0;
-    padding:20px;
-  }
-  .container{
-    background:var(--card);
-    border-radius:20px;
-    padding:30px;
-    max-width:400px;
-    width:100%;
-    box-shadow:0 10px 25px rgba(0,0,0,.4);
-    text-align:center;
-  }
-  h1{
-    margin-bottom:20px;
-    color:var(--accent);
-  }
-  input{
-    width:100%;
-    padding:12px;
-    border:none;
-    border-radius:8px;
-    outline:none;
-    font-size:16px;
-    margin-bottom:15px;
-  }
-  button{
-    background:var(--accent);
-    border:none;
-    color:white;
-    padding:12px 20px;
-    font-size:16px;
-    border-radius:8px;
-    cursor:pointer;
-    transition:.2s;
-    width:100%;
-  }
-  button:hover{opacity:.9;transform:scale(1.02)}
-  #qrcode{
-    margin-top:20px;
-    background:white;
-    display:inline-block;
-    padding:10px;
-    border-radius:10px;
-  }
-  footer{
-    margin-top:25px;
-    font-size:12px;
-    opacity:.6;
-  }
+:root{
+  --bg:#0f172a;
+  --card:#1e293b;
+  --accent:#06b6d4;
+  --text:#e2e8f0;
+  --muted:#94a3b8;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:Inter,system-ui,-apple-system;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100vh;
+  margin:0;
+  padding:20px;
+}
+
+.container{
+  background:var(--card);
+  border-radius:20px;
+  padding:30px;
+  max-width:420px;
+  width:100%;
+  box-shadow:0 15px 40px rgba(0,0,0,.45);
+  text-align:center;
+}
+
+h1{
+  margin-bottom:18px;
+  color:var(--accent);
+  font-size:22px;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  outline:none;
+  font-size:15px;
+  margin-bottom:15px;
+}
+
+button{
+  background:var(--accent);
+  border:none;
+  color:#fff;
+  padding:14px 20px;
+  font-size:16px;
+  border-radius:10px;
+  cursor:pointer;
+  transition:.2s;
+  width:100%;
+}
+
+button:hover{
+  opacity:.9;
+  transform:scale(1.02);
+}
+
+#qrcode{
+  margin-top:22px;
+  background:#fff;
+  display:inline-block;
+  padding:12px;
+  border-radius:14px;
+}
+
+.info{
+  margin-top:14px;
+  font-size:13px;
+  color:var(--muted);
+  word-break:break-all;
+}
+
+footer{
+  margin-top:26px;
+  font-size:12px;
+  opacity:.55;
+}
 </style>
 </head>
-<body>
-  <div class="container">
-    <h1>🔗 Gerar QR Code</h1>
-    <input type="url" id="urlInput" placeholder="Digite ou cole a URL aqui..." />
-    <button onclick="gerarQRCode()">Gerar</button>
-    <div id="qrcode"></div>
-    <footer>© Grupo Delícia & Mercatto</footer>
-  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
-  <script>
-    function gerarQRCode(){
-      const url = document.getElementById("urlInput").value.trim();
-      const qrcodeDiv = document.getElementById("qrcode");
-      qrcodeDiv.innerHTML = "";
-      if(url === ""){
-        alert("Por favor, insira uma URL válida!");
-        return;
-      }
-      new QRCode(qrcodeDiv, {
-        text: url,
-        width: 200,
-        height: 200,
-        colorDark : "#000000",
-        colorLight : "#ffffff",
-        correctLevel : QRCode.CorrectLevel.H
-      });
-    }
-  </script>
+<body>
+<div class="container">
+  <h1>🔗 Gerar QR Code</h1>
+
+  <input
+    type="url"
+    id="urlInput"
+    placeholder="Digite ou cole a URL aqui..."
+  />
+
+  <button onclick="gerarQRCode()">Gerar QR Code</button>
+
+  <div id="qrcode"></div>
+  <div class="info" id="info"></div>
+
+  <footer>© Grupo Delícia & Mercatto</footer>
+</div>
+
+<!-- QRCode lib -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+<script>
+// 🔑 CONFIGURE AQUI
+const SUPABASE_URL = "https://SUA_URL_SUPABASE.supabase.co";
+const SUPABASE_KEY = "SUA_PUBLIC_ANON_KEY";
+
+// init
+const supabase = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function gerarQRCode(){
+  const url = document.getElementById("urlInput").value.trim();
+  const qrcodeDiv = document.getElementById("qrcode");
+  const info = document.getElementById("info");
+
+  qrcodeDiv.innerHTML = "";
+  info.innerHTML = "";
+
+  if(!url){
+    alert("Informe uma URL válida.");
+    return;
+  }
+
+  // código curto e único
+  const code = crypto.randomUUID().slice(0,8);
+
+  // salva no Supabase
+  const { error } = await supabase
+    .from("qr_codes")
+    .insert({
+      code,
+      original_url: url
+    });
+
+  if(error){
+    alert("Erro ao registrar QR Code");
+    console.error(error);
+    return;
+  }
+
+  // URL intermediária (rastreamento)
+  const redirectUrl = `${location.origin}/q/${code}`;
+
+  new QRCode(qrcodeDiv,{
+    text: redirectUrl,
+    width: 220,
+    height: 220,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  info.innerHTML = `
+    <strong>Link do QR:</strong><br>
+    ${redirectUrl}<br><br>
+    <small>📅 Registrado em: ${new Date().toLocaleString("pt-BR")}</small>
+  `;
+}
+</script>
 </body>
 </html>
